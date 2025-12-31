@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Sistem AI untuk deteksi penyakit ayam melalui analisis feses. Coccidiosis, Salmonella, Newcastle Disease."
+    />
+    <meta name="theme-color" content="#0f172a" />
+    <title>ChickenHealth AI - Deteksi Penyakit Ayam</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <style>
+      :root {
+        --primary: #6366f1;
+        --primary-light: #818cf8;
+        --primary-dark: #4f46e5;
+        --secondary: #22c55e;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --bg-dark: #0f172a;
+        --bg-card: rgba(30, 41, 59, 0.7);
+        --bg-glass: rgba(255, 255, 255, 0.05);
+        --text: #f8fafc;
+        --text-secondary: #94a3b8;
+        --text-muted: #64748b;
+        --border: rgba(148, 163, 184, 0.15);
+        --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        --shadow-glow: 0 0 40px rgba(99, 102, 241, 0.3);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont,
+          sans-serif;
+        background: var(--bg-dark);
+        color: var(--text);
+        min-height: 100vh;
+        overflow-x: hidden;
+        line-height: 1.6;
+      }
+
+      /* Animated Background */
+      .bg-animation {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        overflow: hidden;
+      }
+
+      .bg-animation::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(
+            circle at 20% 80%,
+            rgba(99, 102, 241, 0.15) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 80% 20%,
+            rgba(34, 197, 94, 0.1) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 40% 40%,
+            rgba(245, 158, 11, 0.08) 0%,
+            transparent 40%
+          );
+        animation: bgMove 20s ease-in-out infinite;
+      }
+
+      @keyframes bgMove {
+        0%,
+        100% {
+          transform: translate(0, 0) rotate(0deg);
+        }
+        33% {
+          transform: translate(2%, 2%) rotate(1deg);
+        }
+        66% {
+          transform: translate(-1%, 1%) rotate(-1deg);
+        }
+      }
+
+      /* Grid Pattern */
+      .grid-pattern {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: linear-gradient(
+            rgba(148, 163, 184, 0.03) 1px,
+            transparent 1px
+          ),
+          linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+        background-size: 50px 50px;
+        z-index: -1;
+      }
+
+      /* Container */
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 20px;
+        position: relative;
+      }
+
+      /* Header */
+      .header {
+        text-align: center;
+        padding: 60px 20px 40px;
+        position: relative;
+      }
+
+      .logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .logo-icon {
+        width: 60px;
+        height: 60px;
+        background: var(--gradient-1);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        box-shadow: var(--shadow-glow);
+        animation: float 3s ease-in-out infinite;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-8px);
+        }
+      }
+
+      .logo-text {
+        font-size: 1.8rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: -0.5px;
+      }
+
+      .header h1 {
+        font-size: clamp(2rem, 5vw, 3rem);
+        font-weight: 800;
+        background: linear-gradient(
+          135deg,
+          #22c55e 0%,
+          #6366f1 50%,
+          #f59e0b 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 12px;
+        letter-spacing: -1px;
+      }
+
+      .header p {
+        font-size: 1.1rem;
+        color: var(--text-secondary);
+        max-width: 500px;
+        margin: 0 auto;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        background: rgba(34, 197, 94, 0.15);
+        border: 1px solid rgba(34, 197, 94, 0.3);
+        border-radius: 100px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #22c55e;
+        margin-top: 16px;
+      }
+
+      .badge i {
+        font-size: 0.7rem;
+      }
+
+      /* Cards */
+      .card {
+        background: var(--bg-card);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 28px;
+        margin-bottom: 24px;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.1),
+          transparent
+        );
+      }
+
+      .card:hover {
+        border-color: rgba(99, 102, 241, 0.3);
+        box-shadow: var(--shadow-glow);
+        transform: translateY(-2px);
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .card-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+      }
+
+      .card-icon.purple {
+        background: linear-gradient(
+          135deg,
+          rgba(99, 102, 241, 0.2),
+          rgba(139, 92, 246, 0.2)
+        );
+        color: #a78bfa;
+      }
+      .card-icon.green {
+        background: linear-gradient(
+          135deg,
+          rgba(34, 197, 94, 0.2),
+          rgba(16, 185, 129, 0.2)
+        );
+        color: #34d399;
+      }
+      .card-icon.orange {
+        background: linear-gradient(
+          135deg,
+          rgba(245, 158, 11, 0.2),
+          rgba(251, 146, 60, 0.2)
+        );
+        color: #fbbf24;
+      }
+
+      .card-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .card-subtitle {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      /* Upload Area */
+      .upload-wrapper {
+        position: relative;
+      }
+
+      .upload-area {
+        border: 2px dashed var(--border);
+        border-radius: 20px;
+        padding: 50px 30px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        background: var(--bg-glass);
+      }
+
+      .upload-area:hover {
+        border-color: var(--primary);
+        background: rgba(99, 102, 241, 0.05);
+      }
+
+      .upload-area.dragover {
+        border-color: var(--secondary);
+        background: rgba(34, 197, 94, 0.1);
+        transform: scale(1.01);
+      }
+
+      .upload-area.has-file {
+        border-color: var(--secondary);
+        border-style: solid;
+        background: rgba(34, 197, 94, 0.08);
+      }
+
+      .upload-area input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+
+      .upload-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 20px;
+        background: linear-gradient(
+          135deg,
+          rgba(99, 102, 241, 0.15),
+          rgba(139, 92, 246, 0.15)
+        );
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        transition: all 0.3s ease;
+      }
+
+      .upload-area:hover .upload-icon {
+        transform: scale(1.1);
+        background: linear-gradient(
+          135deg,
+          rgba(99, 102, 241, 0.25),
+          rgba(139, 92, 246, 0.25)
+        );
+      }
+
+      .upload-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+
+      .upload-subtitle {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        margin-bottom: 16px;
+      }
+
+      .upload-formats {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .format-tag {
+        padding: 4px 10px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 6px;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      /* Preview */
+      .preview-container {
+        margin-top: 20px;
+        display: none;
+        animation: fadeIn 0.3s ease;
+      }
+
+      .preview-container.show {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .preview-wrapper {
+        position: relative;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 2px solid var(--secondary);
+      }
+
+      .preview-image {
+        width: 100%;
+        max-height: 250px;
+        object-fit: cover;
+        display: block;
+      }
+
+      .preview-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 16px;
+        background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .preview-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .preview-info i {
+        color: var(--secondary);
+      }
+
+      .preview-name {
+        font-size: 0.9rem;
+        font-weight: 500;
+      }
+
+      .preview-remove {
+        background: rgba(239, 68, 68, 0.2);
+        border: none;
+        color: #ef4444;
+        padding: 8px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: all 0.2s;
+      }
+
+      .preview-remove:hover {
+        background: rgba(239, 68, 68, 0.3);
+      }
+
+      /* Form Elements */
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+
+      @media (max-width: 600px) {
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .form-group {
+        position: relative;
+      }
+
+      .form-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 10px;
+      }
+
+      .form-label i {
+        font-size: 0.9rem;
+        opacity: 0.7;
+      }
+
+      .form-select,
+      .form-input {
+        width: 100%;
+        padding: 14px 18px;
+        background: var(--bg-glass);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        color: var(--text);
+        font-size: 0.95rem;
+        font-family: inherit;
+        transition: all 0.2s ease;
+        appearance: none;
+        cursor: pointer;
+      }
+
+      .form-select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        background-size: 18px;
+        padding-right: 45px;
+      }
+
+      .form-select:focus,
+      .form-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+      }
+
+      .form-select option {
+        background: var(--bg-dark);
+        color: var(--text);
+      }
+
+      /* Disease Cards */
+      .disease-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+
+      @media (max-width: 600px) {
+        .disease-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .disease-card {
+        padding: 20px;
+        background: var(--bg-glass);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        transition: all 0.3s ease;
+      }
+
+      .disease-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(255, 255, 255, 0.1);
+      }
+
+      .disease-card.healthy:hover {
+        border-color: rgba(34, 197, 94, 0.5);
+        background: rgba(34, 197, 94, 0.08);
+      }
+      .disease-card.cocci:hover {
+        border-color: rgba(239, 68, 68, 0.5);
+        background: rgba(239, 68, 68, 0.08);
+      }
+      .disease-card.salmo:hover {
+        border-color: rgba(234, 179, 8, 0.5);
+        background: rgba(234, 179, 8, 0.08);
+      }
+      .disease-card.ncd:hover {
+        border-color: rgba(249, 115, 22, 0.5);
+        background: rgba(249, 115, 22, 0.08);
+      }
+
+      .disease-icon {
+        font-size: 2.5rem;
+        flex-shrink: 0;
+      }
+
+      .disease-info {
+        flex: 1;
+      }
+
+      .disease-name {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 4px;
+      }
+
+      .disease-desc {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        line-height: 1.4;
+      }
+
+      /* Submit Button */
+      .btn-submit {
+        width: 100%;
+        padding: 18px 32px;
+        background: var(--gradient-1);
+        color: white;
+        border: none;
+        border-radius: 16px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        font-family: inherit;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .btn-submit::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+        transition: 0.5s;
+      }
+
+      .btn-submit:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 20px 40px rgba(99, 102, 241, 0.4);
+      }
+
+      .btn-submit:hover::before {
+        left: 100%;
+      }
+
+      .btn-submit:active {
+        transform: translateY(-1px);
+      }
+
+      .btn-submit i {
+        font-size: 1.2rem;
+      }
+
+      /* Footer */
+      .footer {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+      }
+
+      .footer a {
+        color: var(--primary-light);
+        text-decoration: none;
+      }
+
+      /* Stats */
+      .stats-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .stat-item {
+        text-align: center;
+        padding: 20px;
+        background: var(--bg-glass);
+        border-radius: 16px;
+        border: 1px solid var(--border);
+      }
+
+      .stat-value {
+        font-size: 1.8rem;
+        font-weight: 800;
+        background: var(--gradient-1);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .stat-label {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-top: 4px;
+      }
+
+      /* Loading State */
+      .loading {
+        pointer-events: none;
+        opacity: 0.7;
+      }
+
+      .loading .btn-submit {
+        background: var(--text-muted);
+      }
+
+      .spinner {
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-animation"></div>
+    <div class="grid-pattern"></div>
+
+    <div class="container">
+      <!-- Header -->
+      <header class="header">
+        <div class="logo">
+          <div class="logo-icon">🐔</div>
+          <span class="logo-text">ChickenHealth</span>
+        </div>
+        <h1>Deteksi Penyakit Ayam</h1>
+        <p>
+          Sistem AI untuk menganalisis kesehatan ayam melalui foto feses dengan
+          akurasi tinggi
+        </p>
+        <div class="badge">
+          <i class="fas fa-circle"></i>
+          AI Model Active • Accuracy 90%+
+        </div>
+      </header>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-value">4</div>
+          <div class="stat-label">Penyakit Terdeteksi</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">8K+</div>
+          <div class="stat-label">Data Training</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">~2s</div>
+          <div class="stat-label">Waktu Analisis</div>
+        </div>
+      </div>
+
+      <form
+        action="/prediksi"
+        method="POST"
+        enctype="multipart/form-data"
+        id="analyzeForm"
+      >
+        <!-- Upload Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon purple">
+              <i class="fas fa-camera"></i>
+            </div>
+            <div>
+              <div class="card-title">Upload Foto Feses</div>
+              <div class="card-subtitle">
+                Ambil foto yang jelas dengan pencahayaan cukup
+              </div>
+            </div>
+          </div>
+
+          <div class="upload-wrapper">
+            <div class="upload-area" id="uploadArea">
+              <input
+                type="file"
+                name="foto"
+                accept="image/*"
+                id="fotoInput"
+                required
+              />
+              <div class="upload-icon">
+                <i class="fas fa-cloud-arrow-up"></i>
+              </div>
+              <div class="upload-title">Klik atau seret foto ke sini</div>
+              <div class="upload-subtitle">
+                Pastikan objek feses terlihat jelas
+              </div>
+              <div class="upload-formats">
+                <span class="format-tag">JPG</span>
+                <span class="format-tag">PNG</span>
+                <span class="format-tag">WEBP</span>
+                <span class="format-tag">Max 10MB</span>
+              </div>
+            </div>
+
+            <div class="preview-container" id="previewContainer">
+              <div class="preview-wrapper">
+                <img
+                  src=""
+                  alt="Preview"
+                  class="preview-image"
+                  id="previewImage"
+                />
+                <div class="preview-overlay">
+                  <div class="preview-info">
+                    <i class="fas fa-check-circle"></i>
+                    <span class="preview-name" id="fileName">image.jpg</span>
+                  </div>
+                  <button
+                    type="button"
+                    class="preview-remove"
+                    onclick="removeImage()"
+                  >
+                    <i class="fas fa-times"></i> Hapus
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon green">
+              <i class="fas fa-clipboard-list"></i>
+            </div>
+            <div>
+              <div class="card-title">Data Kondisi Ayam</div>
+              <div class="card-subtitle">
+                Informasi tambahan untuk meningkatkan akurasi
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">
+                <i class="fas fa-weight-scale"></i>
+                Berat Badan
+              </label>
+              <select name="berat_badan" class="form-select">
+                <option value="normal">Normal / Stabil</option>
+                <option value="turun">Turun Drastis</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <i class="fas fa-utensils"></i>
+                Nafsu Makan
+              </label>
+              <select name="nafsu_makan" class="form-select">
+                <option value="baik">Baik / Normal</option>
+                <option value="buruk">Menurun / Tidak Mau Makan</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <i class="fas fa-person-running"></i>
+                Aktivitas
+              </label>
+              <select name="aktivitas" class="form-select">
+                <option value="aktif">Aktif / Normal</option>
+                <option value="lemas">Lemas / Lesu</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <i class="fas fa-temperature-half"></i>
+                Suhu Tubuh (°C)
+              </label>
+              <input
+                type="number"
+                name="suhu_tubuh"
+                class="form-input"
+                value="40.0"
+                step="0.1"
+                min="35"
+                max="45"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Disease Info Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon orange">
+              <i class="fas fa-virus"></i>
+            </div>
+            <div>
+              <div class="card-title">Penyakit yang Dapat Dideteksi</div>
+              <div class="card-subtitle">
+                Sistem dapat mengidentifikasi 4 kondisi berikut
+              </div>
+            </div>
+          </div>
+
+          <div class="disease-grid">
+            <div class="disease-card healthy">
+              <div class="disease-icon">✅</div>
+              <div class="disease-info">
+                <div class="disease-name">Sehat</div>
+                <div class="disease-desc">
+                  Feses normal berwarna coklat dengan urate putih, ayam aktif
+                  dan nafsu makan baik
+                </div>
+              </div>
+            </div>
+            <div class="disease-card cocci">
+              <div class="disease-icon">🔴</div>
+              <div class="disease-info">
+                <div class="disease-name">Coccidiosis</div>
+                <div class="disease-desc">
+                  Infeksi parasit Eimeria, feses berdarah/berlendir, menyerang
+                  usus ayam muda
+                </div>
+              </div>
+            </div>
+            <div class="disease-card salmo">
+              <div class="disease-icon">🟡</div>
+              <div class="disease-info">
+                <div class="disease-name">Salmonella</div>
+                <div class="disease-desc">
+                  Infeksi bakteri, feses encer kekuningan, dapat menular ke
+                  manusia (zoonosis)
+                </div>
+              </div>
+            </div>
+            <div class="disease-card ncd">
+              <div class="disease-icon">🟠</div>
+              <div class="disease-info">
+                <div class="disease-name">Newcastle Disease</div>
+                <div class="disease-desc">
+                  Penyakit virus sangat menular, feses hijau keputihan,
+                  mortalitas tinggi hingga 100%
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn-submit" id="submitBtn">
+          <i class="fas fa-microscope"></i>
+          Analisis Sekarang
+        </button>
+      </form>
+
+      <footer class="footer">
+        <p>© 2025 ChickenHealth AI. Developed by a UNISBA Student • Powered by TensorFlow & MobileNetV2</p>
+        <p style="margin-top: 8px; font-size: 0.75rem">
+          Disclaimer: Hasil analisis bersifat rekomendasi. Konsultasikan dengan
+          dokter hewan untuk diagnosis pasti.
+        </p>
+      </footer>
+    </div>
+
+    <script>
+      const fotoInput = document.getElementById("fotoInput");
+      const uploadArea = document.getElementById("uploadArea");
+      const previewContainer = document.getElementById("previewContainer");
+      const previewImage = document.getElementById("previewImage");
+      const fileName = document.getElementById("fileName");
+      const analyzeForm = document.getElementById("analyzeForm");
+      const submitBtn = document.getElementById("submitBtn");
+
+      // File input change
+      fotoInput.addEventListener("change", handleFile);
+
+      // Drag and drop
+      uploadArea.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        uploadArea.classList.add("dragover");
+      });
+
+      uploadArea.addEventListener("dragleave", () => {
+        uploadArea.classList.remove("dragover");
+      });
+
+      uploadArea.addEventListener("drop", (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove("dragover");
+        const files = e.dataTransfer.files;
+        if (files.length) {
+          fotoInput.files = files;
+          handleFile();
+        }
+      });
+
+      function handleFile() {
+        const file = fotoInput.files[0];
+        if (file) {
+          uploadArea.classList.add("has-file");
+          uploadArea.style.display = "none";
+          previewContainer.classList.add("show");
+          fileName.textContent = file.name;
+
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            previewImage.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        }
+      }
+
+      function removeImage() {
+        fotoInput.value = "";
+        uploadArea.classList.remove("has-file");
+        uploadArea.style.display = "block";
+        previewContainer.classList.remove("show");
+        previewImage.src = "";
+      }
+
+      // Form submit loading state
+      analyzeForm.addEventListener("submit", () => {
+        analyzeForm.classList.add("loading");
+        submitBtn.innerHTML = '<div class="spinner"></div> Menganalisis...';
+      });
+    </script>
+  </body>
+</html>
